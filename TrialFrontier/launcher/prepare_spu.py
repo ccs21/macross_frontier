@@ -62,6 +62,23 @@ def lift(bundle, raw, bounds, prefix, output):
         sys.argv, sys.path = argv, paths
     return normalize((output/'spu_recomp.c').read_text(encoding='utf-8'))
 
+def native_regions(bundle, stage):
+    """Add the native mission regions (FRONTIER_SPU_NATIVE / settings.ini
+    [Performance] SpuNative) to the reconstructed source. The generator is a
+    text transform of the user's own lifted code; if it fails, the stock source
+    stays and the game runs exactly as before."""
+    lifted = stage/'spu_recomp-lifted.c'
+    shutil.copy2(stage/'spu_recomp.c', lifted)
+    argv = sys.argv[:]
+    try:
+        sys.argv = ['generate_mission_native.py', '--src', str(lifted), '--out', str(stage/'spu_recomp.c')]
+        runpy.run_path(str(bundle/'tools/generate_mission_native.py'), run_name='__main__')
+    except Exception as error:
+        shutil.copy2(lifted, stage/'spu_recomp.c')
+        print('native mission regions skipped:', error)
+    finally:
+        sys.argv = argv
+
 def reconstruct(lines, recipe):
     result = []
     for item in recipe:
@@ -104,6 +121,8 @@ def prepare(elf_path, destination, bundle, progress=lambda text,pct:None):
                 source = source.replace('#include "../audio_trace.h"', 'int frontier_jit_audio_trace_enabled(void);')
                 source = source.replace('frontier_audio_trace_enabled()', 'frontier_jit_audio_trace_enabled()')
             (stage/'spu_recomp.c').write_text(source,encoding='utf-8')
+            if prefix == 'mission' and manifest.get('mission_native'):
+                native_regions(bundle, stage)
             (stage/'spu_recomp.h').write_text(entry['header'],encoding='utf-8')
             output = result/(prefix+'.ll')
             compiler = bundle/'compiler/clang-cl.exe'

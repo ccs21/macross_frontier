@@ -9,3 +9,5 @@ The compiled game expects these six images and ABI. Do not substitute a generic 
 For packaging, provide LLVM Clang 19 `clang-cl.exe` as `compiler/clang-cl.exe` and its resource headers as `compiler/include/`. These compiler binaries/headers are supplied in the full release ZIP, not tracked here. `crt/` contains the minimal declarations used for IR-only compilation; no Windows SDK or Visual Studio installation is required on the user's PC.
 
 The bundled ps3recomp tools/headers retain their upstream MIT license. LLVM uses Apache-2.0 WITH LLVM-exception. No game/license rights are granted by these tools.
+
+Since 1.0.13 the installer also runs `tools/generate_mission_native.py` on the reconstructed mission source (recipe key `mission_native`). It merges the hot mission-job loops into native region functions and swaps SDK helpers for bit-identical SIMD forms (`tools/native_ops.h`, `tools/native_prelude.h`). The output stays a local generated file like every other SPU source. At runtime the regions are used when `FRONTIER_SPU_NATIVE` (or `settings.ini` `[Performance] SpuNative`, default 1) is non-zero; `SpuNative=0` runs the original lifted blocks.
