@@ -1,11 +1,11 @@
-# Macross Trial Frontier — 1.0.13
+# Macross Trial Frontier — 1.1.0
 
-한글 음성 자막 2,772개를 반영한 1.0.13 정식 배포입니다. **프레임 최적화는 계속 진행합니다. 모든 해상도·전투 상황에서 30fps를 보장하는 버전은 아닙니다.**
+한글 음성 자막 2,772개를 반영한 1.1.0 정식 배포입니다. **프레임 최적화는 계속 진행합니다. 모든 해상도·전투 상황에서 30fps를 보장하는 버전은 아닙니다.**
 
 
 ### 설치 / 기존 사용자 업데이트
 1. 게임과 런처를 종료합니다.
-2. **TrialFrontier-1.0.13-test.zip** 전체판을 새 폴더에 풀거나, 기존 `TrialFrontier.exe`가 있는 폴더에 내부 파일·폴더를 덮어씁니다. 기존 설치 폴더를 삭제하지 마세요.
+2. **TrialFrontier-1.1.0-test.zip** 전체판을 새 폴더에 풀거나, 기존 `TrialFrontier.exe`가 있는 폴더에 내부 파일·폴더를 덮어씁니다. 기존 설치 폴더를 삭제하지 마세요.
 3. **TrialFrontier.exe**를 실행합니다. 0.1.4 이후 자동 업데이트도 전체판을 사용합니다. 업데이트 직후에는 런처로 한 번 실행해 새 번역·폰트·이미지와 캐시를 다시 준비하세요. 이 과정이 끝나기 전에 내부 게임 실행 파일을 직접 실행하면 이전 한글화가 표시될 수 있습니다.
 4. 처음 설치할 때는 **극장판 마크로스 F - 거짓의 가희 - 하이브리드 팩 일본어판(Gekijouban Macross F - Itsuwari no Uta-hime - Hybrid Pack (Japan))의 ISO** 또는 Windows에 마운트한 해당 ISO를 선택합니다.
 5. 암호화된 ISO는 사용자가 준비한 디스크 키를 입력합니다. [키 안내](https://ps3.aldostools.org/dkey.html). SPU 코드 생성과 첫 LLVM 컴파일에는 시간이 필요하므로 준비가 끝날 때까지 기다려 주세요.
@@ -15,7 +15,7 @@
 
 ## 다운로드와 실행
 
-[릴리즈 페이지](https://github.com/ccs21/macross_frontier/releases/latest)에서 **TrialFrontier-1.0.13-test.zip**을 받으세요. GitHub가 자동으로 제공하는 `Source code.zip`은 게임 실행 패키지가 아닙니다.
+[릴리즈 페이지](https://github.com/ccs21/macross_frontier/releases/latest)에서 **TrialFrontier-1.1.0-test.zip**을 받으세요. GitHub가 자동으로 제공하는 `Source code.zip`은 게임 실행 패키지가 아닙니다.
 
 1. ZIP을 쓰기 가능한 폴더에 **모두 압축 해제**합니다. ZIP 안에서 직접 실행하지 마세요. `Program Files` 같은 쓰기 제한 폴더는 피하세요.
 2. **TrialFrontier.exe**를 실행합니다. `MacrossTrialFrontier.exe`는 내부 게임 실행 파일이므로 최초 설치·일반 실행에는 런처를 사용하세요.
@@ -102,7 +102,7 @@ ROM 전체 해시로 특정 덤프만 허용하지 않습니다. 다만 필수 �
 
 AVX2/FMA 지원 CPU와 Vulkan 지원 그래픽 드라이버가 필요합니다. 현재 알려진 제한은 [STATUS.md](STATUS.md)를 확인하세요.
 
-### 1.0.13 SPU 미션 작업 네이티브 처리 (교전 프레임 개선)
+### 1.1.0 SPU 미션 작업 네이티브 처리 (교전 프레임 개선)
 
 교전 중 프레임 하락의 주요 원인 중 하나였던 SPU 미션 작업(스키닝·컬링 등)의 핫 루프를 네이티브 함수로 합쳐 실행합니다. 변환 SPU 코드가 x86에서 느린 스칼라 반복으로 처리하던 연산 47종을 같은 결과를 내는 SIMD 처리로 바꿨습니다. 그래픽 품질이나 게임 로직은 바꾸지 않습니다.
 
