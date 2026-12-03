@@ -62,7 +62,7 @@ def lift(bundle, raw, bounds, prefix, output):
         sys.argv, sys.path = argv, paths
     return normalize((output/'spu_recomp.c').read_text(encoding='utf-8'))
 
-def native_regions(bundle, stage):
+def native_regions(bundle, stage, image='mission'):
     """Add the native mission regions (FRONTIER_SPU_NATIVE / settings.ini
     [Performance] SpuNative) to the reconstructed source. The generator is a
     text transform of the user's own lifted code; if it fails, the stock source
@@ -71,11 +71,11 @@ def native_regions(bundle, stage):
     shutil.copy2(stage/'spu_recomp.c', lifted)
     argv = sys.argv[:]
     try:
-        sys.argv = ['generate_mission_native.py', '--src', str(lifted), '--out', str(stage/'spu_recomp.c')]
+        sys.argv = ['generate_mission_native.py', '--image', image, '--src', str(lifted), '--out', str(stage/'spu_recomp.c')]
         runpy.run_path(str(bundle/'tools/generate_mission_native.py'), run_name='__main__')
     except Exception as error:
         shutil.copy2(lifted, stage/'spu_recomp.c')
-        print('native mission regions skipped:', error)
+        print('native SPU code skipped:', image, error)
     finally:
         sys.argv = argv
 
@@ -121,8 +121,10 @@ def prepare(elf_path, destination, bundle, progress=lambda text,pct:None):
                 source = source.replace('#include "../audio_trace.h"', 'int frontier_jit_audio_trace_enabled(void);')
                 source = source.replace('frontier_audio_trace_enabled()', 'frontier_jit_audio_trace_enabled()')
             (stage/'spu_recomp.c').write_text(source,encoding='utf-8')
-            if prefix == 'mission' and manifest.get('mission_native'):
-                native_regions(bundle, stage)
+            # 1.1.2 (mission_native=2): sound and aux also get the exact SIMD-helper copies.
+            if prefix == 'mission' and manifest.get('mission_native') or \
+               prefix in ('sound', 'aux') and manifest.get('mission_native', 0) >= 2:
+                native_regions(bundle, stage, prefix)
             (stage/'spu_recomp.h').write_text(entry['header'],encoding='utf-8')
             output = result/(prefix+'.ll')
             compiler = bundle/'compiler/clang-cl.exe'
@@ -134,11 +136,19 @@ def prepare(elf_path, destination, bundle, progress=lambda text,pct:None):
                        '/clang:-isystem','/clang:'+str(bundle/'compiler/include'),
                        '/I'+str(bundle/'crt'), str(stage/'spu_recomp.c'),
                        '/clang:-o','/clang:'+str(output)]
-            if prefix == 'mission': command.append('/clang:-mfma')
+            if (stage/'spu_recomp-lifted.c').exists(): command.append('/clang:-mfma')   # native_ops.h uses FMA
             with native_dll_search():
                 proc = subprocess.run(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
                                       env=native_environment(),
                                       creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+            lifted = stage/'spu_recomp-lifted.c'
+            if proc.returncode and lifted.exists():   # native copy failed to compile: stock source
+                (destination.parent/'spu-build-native-error.log').write_bytes(proc.stdout)
+                shutil.copy2(lifted, stage/'spu_recomp.c')
+                with native_dll_search():
+                    proc = subprocess.run(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+                                          env=native_environment(),
+                                          creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             if proc.returncode:
                 (destination.parent/'spu-build-error.log').write_bytes(proc.stdout)
                 raise ValueError('SPU 컴파일 실패: '+prefix+' (spu-build-error.log 확인)')
