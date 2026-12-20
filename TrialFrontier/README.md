@@ -1,11 +1,11 @@
-# Macross Trial Frontier — 1.1.2
+# Macross Trial Frontier — 1.1.3
 
-한글 음성 자막 2,772개를 반영한 1.1.2 정식 배포입니다. **프레임 최적화는 계속 진행합니다. 모든 해상도·전투 상황에서 30fps를 보장하는 버전은 아닙니다.**
+한글 음성 자막 2,772개를 반영한 1.1.3 정식 배포입니다. **프레임 최적화는 계속 진행합니다. 모든 해상도·전투 상황에서 30fps를 보장하는 버전은 아닙니다.**
 
 
 ### 설치 / 기존 사용자 업데이트
 1. 게임과 런처를 종료합니다.
-2. **TrialFrontier-1.1.2-test.zip** 전체판을 새 폴더에 풀거나, 기존 `TrialFrontier.exe`가 있는 폴더에 내부 파일·폴더를 덮어씁니다. 기존 설치 폴더를 삭제하지 마세요.
+2. **TrialFrontier-1.1.3-test.zip** 전체판을 새 폴더에 풀거나, 기존 `TrialFrontier.exe`가 있는 폴더에 내부 파일·폴더를 덮어씁니다. 기존 설치 폴더를 삭제하지 마세요.
 3. **TrialFrontier.exe**를 실행합니다. 0.1.4 이후 자동 업데이트도 전체판을 사용합니다. 업데이트 직후에는 런처로 한 번 실행해 새 번역·폰트·이미지와 캐시를 다시 준비하세요. 이 과정이 끝나기 전에 내부 게임 실행 파일을 직접 실행하면 이전 한글화가 표시될 수 있습니다.
 4. 처음 설치할 때는 **극장판 마크로스 F - 거짓의 가희 - 하이브리드 팩 일본어판(Gekijouban Macross F - Itsuwari no Uta-hime - Hybrid Pack (Japan))의 ISO** 또는 Windows에 마운트한 해당 ISO를 선택합니다.
 5. 암호화된 ISO는 사용자가 준비한 디스크 키를 입력합니다. [키 안내](https://ps3.aldostools.org/dkey.html). SPU 코드 생성과 첫 LLVM 컴파일에는 시간이 필요하므로 준비가 끝날 때까지 기다려 주세요.
@@ -15,7 +15,7 @@
 
 ## 다운로드와 실행
 
-[릴리즈 페이지](https://github.com/ccs21/macross_frontier/releases/latest)에서 **TrialFrontier-1.1.2-test.zip**을 받으세요. GitHub가 자동으로 제공하는 `Source code.zip`은 게임 실행 패키지가 아닙니다.
+[릴리즈 페이지](https://github.com/ccs21/macross_frontier/releases/latest)에서 **TrialFrontier-1.1.3-test.zip**을 받으세요. GitHub가 자동으로 제공하는 `Source code.zip`은 게임 실행 패키지가 아닙니다.
 
 1. ZIP을 쓰기 가능한 폴더에 **모두 압축 해제**합니다. ZIP 안에서 직접 실행하지 마세요. `Program Files` 같은 쓰기 제한 폴더는 피하세요.
 2. **TrialFrontier.exe**를 실행합니다. `MacrossTrialFrontier.exe`는 내부 게임 실행 파일이므로 최초 설치·일반 실행에는 런처를 사용하세요.
@@ -101,6 +101,12 @@ ROM 전체 해시로 특정 덤프만 허용하지 않습니다. 다만 필수 �
 `resources/spu-build/`의 변환 도구가 설치된 `EBOOT.elf`에서 6개 SPU 코드를 생성합니다. 컴파일러는 함께 제공되며 Visual Studio는 필요하지 않습니다. 생성 실패 시 `spu-build-error.log`를 확인하고 런처를 다시 실행하세요. 게임 원본이 손상된 경우 ISO로 재설치합니다. 생성 도중 종료해도 기존 정상 SPU 파일은 마지막 교체 전까지 유지합니다.
 
 AVX2/FMA 지원 CPU와 Vulkan 지원 그래픽 드라이버가 필요합니다. 현재 알려진 제한은 [STATUS.md](STATUS.md)를 확인하세요.
+
+### 1.1.3 태양 주변 빗금 수정
+
+- 태양을 볼 때 주변에 빗금·점 격자 무늬가 생기던 그래픽 오류를 고쳤습니다. 태양 빛 텍스처의 작은 크기 단계(밉맵)를 잘못된 줄 간격으로 읽던 문제였습니다. 이 수정이 적용되는 텍스처는 확인한 장면에서 태양 텍스처뿐이며, 다른 화면은 녹화 재생으로 이전과 같게 나오는 것을 확인했습니다.
+- 성능 관련 기본 설정은 1.1.2와 같습니다. 아직 고정 30fps 보장 버전은 아니며 최적화는 계속합니다.
+- 30FPS 제한, 한글·음성 자막, 포터블 저장·설정, 자동 업데이트를 유지합니다.
 
 ### 1.1.2 RSX 기록 분리 확대, SPU 처리 보강
 
